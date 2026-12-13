@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" role="img"><title>Hardware Models A and B</title><desc>Power on, hold the encoder, open About. If About is absent, choose Model A.</desc><rect width="100%" height="100%" fill="white"/>
+<text x="44" y="25" dominant-baseline="text-before-edge" fill="#172c45" font-size="36" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Hardware Models A and B</text>
+<text x="44" y="80" dominant-baseline="text-before-edge" fill="#526780" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Power on, hold the encoder, open About. If About is absent, choose Model A.</text>
+<rect x="55" y="155" width="720" height="660" rx="12" fill="#f2f6fa" stroke="#007fbd" stroke-width="2"/>
+<text x="75" y="169" dominant-baseline="text-before-edge" fill="#007fbd" font-size="27" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Model A</text>
+<text x="75" y="213" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">MX5102 DAC + MPR121 touch</text>
+<text x="75" y="247" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Long press the power control to turn on</text>
+<text x="75" y="281" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif"></text>
+<text x="75" y="315" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">GPIO4: STDBY digital input</text>
+<text x="75" y="349" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">GPIO2: CHRG digital input</text>
+<text x="75" y="383" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">GPIO8: soft-power state ADC</text>
+<text x="75" y="417" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif"></text>
+<text x="75" y="451" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Startup: &gt;=2600 mV for 100 ms</text>
+<text x="75" y="485" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Runtime off: &lt;=2600 mV for 200 ms</text>
+<text x="75" y="519" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">I2S: BCLK40 / DOUT41 / WS42</text>
+<text x="75" y="553" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">MCLK is unused</text>
+<rect x="825" y="155" width="720" height="660" rx="12" fill="#f2f6fa" stroke="#087e65" stroke-width="2"/>
+<text x="845" y="169" dominant-baseline="text-before-edge" fill="#087e65" font-size="27" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Model B</text>
+<text x="845" y="213" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">HT5010 DAC + MPR121 touch</text>
+<text x="845" y="247" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Short press on; double press off</text>
+<text x="845" y="281" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif"></text>
+<text x="845" y="315" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">GPIO4: I2S MCLK output, 256 x Fs</text>
+<text x="845" y="349" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">GPIO2: unassigned in the application map</text>
+<text x="845" y="383" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">GPIO8: charging-detect ADC</text>
+<text x="845" y="417" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif"></text>
+<text x="845" y="451" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Start the application when supplied</text>
+<text x="845" y="485" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Charging: GPIO8 &gt;2500 mV</text>
+<text x="845" y="519" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">I2S: BCLK40 / DOUT41 / WS42</text>
+<text x="845" y="553" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">MCLK at 44.1 kHz: 11.2896 MHz</text>
+<text x="55" y="860" dominant-baseline="text-before-edge" fill="#172c45" font-size="28" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Same touch map on A and B</text>
+<text x="55" y="912" dominant-baseline="text-before-edge" fill="#172c45" font-size="25" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Small pads: left Down E2 / right Up E5. Large pads: left Tempo E9 / right Meter E8.</text>
+<text x="55" y="965" dominant-baseline="text-before-edge" fill="#7054c8" font-size="25" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Select one hardware profile globally before initializing GPIO4 or GPIO8.</text>
+</svg>

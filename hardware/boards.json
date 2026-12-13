@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "identify": {
+    "menu": "Power on, hold the encoder to open Setting, then open About.",
+    "missing_about": "A",
+    "selection": "explicit; no GPIO probing"
+  },
+  "platform": {
+    "mcu": "ESP32-S3",
+    "flash_bytes": 16777216,
+    "psram_mode": "OPI",
+    "logic_volts": 3.3,
+    "app0_max_bytes": 2097152,
+    "application_upload": "preinstalled App1 Wi-Fi"
+  },
+  "shared_gpio": {
+    "battery_adc": 1,
+    "joystick_y": 5,
+    "joystick_x": 6,
+    "joystick_switch": 7,
+    "tft_backlight": 9,
+    "tft_cs": 10,
+    "mpr121_sda": 11,
+    "mpr121_scl": 12,
+    "tft_sclk": 13,
+    "tft_mosi": 14,
+    "tft_dc": 18,
+    "usb_d_minus": 19,
+    "usb_d_plus": 20,
+    "tft_reset": 21,
+    "encoder_a": 38,
+    "encoder_b": 39,
+    "i2s_bclk": 40,
+    "i2s_dout": 41,
+    "i2s_lrclk": 42,
+    "encoder_switch": 47,
+    "led_data": 48
+  },
+  "models": {
+    "A": {
+      "dac": "MX5102",
+      "touch": "MPR121",
+      "power_on": "long press the power control",
+      "i2s_mclk_gpio": null,
+      "charge_status_gpio": 2,
+      "standby_status_gpio": 4,
+      "soft_power_gpio": 8,
+      "charge_detect_gpio": null,
+      "startup": {
+        "on_mv_inclusive": 2600,
+        "on_confirm_ms": 100,
+        "off_mv_inclusive": 2600,
+        "off_confirm_ms": 200,
+        "sample_ms": 100
+      }
+    },
+    "B": {
+      "dac": "HT5010",
+      "touch": "MPR121",
+      "power_on": "short press the power control",
+      "power_off": "double press the power control",
+      "i2s_mclk_gpio": 4,
+      "i2s_mclk_multiple": 256,
+      "i2s_mclk_hz_at_44100": 11289600,
+      "charge_status_gpio": null,
+      "standby_status_gpio": null,
+      "soft_power_gpio": null,
+      "charge_detect_gpio": 8,
+      "charging_when": "calibrated GPIO8 mV > 2500",
+      "power_sample_ms": 500,
+      "startup": "start full application when the board is supplied"
+    }
+  },
+  "audio": {
+    "format": "Philips I2S",
+    "sample_rate": 44100,
+    "sample_bits": 16,
+    "channels": 2,
+    "dma_descriptors": 2,
+    "dma_frames": 256,
+    "i2s_din_gpio": null
+  },
+  "touch": {
+    "controller": "MPR121",
+    "i2c_addresses": [
+      90,
+      91,
+      92,
+      93
+    ],
+    "bus_hz": 400000,
+    "string_6_to_1_electrodes": [
+      1,
+      0,
+      3,
+      4,
+      6,
+      7
+    ],
+    "upright_left_pitch_down": 2,
+    "upright_right_pitch_up": 5,
+    "upright_left_strum_tempo": 9,
+    "upright_right_strum_meter": 8
+  },
+  "display": {
+    "controller": "ST7735S",
+    "width": 160,
+    "height": 80,
+    "rotation": 3,
+    "col_offset": 24,
+    "row_offset": 0,
+    "color_order": "BGR"
+  },
+  "reserved_gpio": [
+    0,
+    3,
+    15,
+    16,
+    17,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    43,
+    44,
+    45,
+    46
+  ]
+}

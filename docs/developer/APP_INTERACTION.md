@@ -1,6 +1,6 @@
 # Optional Fingersonic App Integration
 
-Version: 2.0 · Updated: 2026-10-13
+Version 2.1 · Updated 2026-12-14
 
 Third-party App0 firmware can run entirely independently or implement selected Fingersonic App features. Standard MIDI, settings synchronization, program catalogs, custom chords, chord follow, melody follow and remote uploader entry are separate capabilities. You do not have to implement all of them.
 
@@ -143,10 +143,20 @@ Device: FSGS1|ACK|SET|OK
 Error: FSGS1|ACK|SET|ERROR|code=INVALID_VALUE|field=bpm
 ```
 
-GET and successful SET produce `FSGS1|STATE|x/y|key=value...` snapshots. Collect a complete round before changing the app state. Do not hard-code frame count or firmware version. GET can resynchronize after connection/reconnection.
+GET and successful SET produce `FSGS1|STATE|x/y|key=value...` snapshots. Collect a complete round before changing the app state. Do not hard-code frame count or firmware version. GET can resynchronize after connection/reconnection. Newer official firmware includes `hardware=A` or `hardware=B` in frame 1 and `pattern_drum` / `led_brightness` in a later frame. Read hardware as reported metadata. It is not a writable SET field or electrical model detection. If official About is absent, choose A for development.
+
+```text
+FSGS1|STATE|1/7|firmware=V42|hardware=B|play_mode=CHORD|pad_mode=PITCH_BEND|home_display=JOYSTICK_TARGETS
+```
+
+The version and frame count above illustrate the current format. Collect every reported frame and tolerate additional fields.
 
 | Common key | Default protocol values |
 |---|---|
+| firmware | Read-only firmware version; include in STATE if implemented |
+| hardware | Read-only A / B in newer official STATE; older firmware may omit it |
+| pattern_drum | ON / OFF on newer firmware |
+| led_brightness | 10–100 percent in steps of 5 on newer firmware; default 50 |
 | play_mode | CHORD / SOLO |
 | pad_mode | PITCH_BEND / DRUM_PAD |
 | home_display | PROGRAM / JOYSTICK_TARGETS |
@@ -181,7 +191,7 @@ Submit all eight slots at once. Slots1–8 map to N/NE/E/SE/S/SW/W/NW. Replace t
 F0 7D 43 48 FSGC1|Cmaj7|Dm7|Em7|Fadd9|G7|Am|Bdim|G7 F7
 ```
 
-FSGC1 is the symbol-only version, without a separate ACK or chord-bank GET. The app retains its submitted symbols. Enable through ST `FSGS1|SET|transpose_custom=ON` after a valid bank has been saved.
+FSGC1 is the symbol-only version, without a separate ACK or chord-bank GET. The app retains its submitted symbols. Current official firmware automatically selects a successfully saved incoming custom bank. For older firmware, enable it through ST `FSGS1|SET|transpose_custom=ON` after a valid bank has been saved. Read the resulting settings snapshot when available.
 
 Use FSGC2/FSGC3 for acknowledged writes and exact voicings:
 

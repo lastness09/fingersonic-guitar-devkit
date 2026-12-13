@@ -90,11 +90,13 @@ for stage in (7, 8, 9):
 assert len(set(startup_frames)) == 3, "startup diagnostics must be distinguishable"
 print("PASS: TOUCH INIT, AUDIO INIT and INPUT WAIT startup indicators")
 
-firmware = ROOT / "build" / "main2.ino.bin"
-if firmware.exists():
+firmwares = [ROOT / "build" / "main2.ino.bin", *sorted((ROOT / "build").glob("*/main2.ino.bin"))]
+for firmware in firmwares:
+    if not firmware.exists():
+        continue
     binary = firmware.read_bytes()
     assert 0 < len(binary) <= 0x200000, "App0 exceeds 2MiB"
-    table = (ROOT / "build" / "main2.ino.partitions.bin").read_bytes()
+    table = firmware.with_name("main2.ino.partitions.bin").read_bytes()
     apps = {}
     for offset in range(0, len(table) - 31, 32):
         magic, kind, subtype, address, size, label, flags = struct.unpack_from("<HBBII16sI", table, offset)

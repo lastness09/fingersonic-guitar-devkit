@@ -134,11 +134,11 @@ void task(void*) {
     frame.booting=now-bootAt<1000;
     if(now-lastPower>=100) {
       lastPower=now; frame.powerMv=analogReadMilliVolts(hw::power);
-      if(frame.powerMv>=hw::powerOnMv) { if(!highAt) highAt=now; lowAt=0; }
+      if(fingersonic::modelB || frame.powerMv>=hw::powerOnMv) { if(!highAt) highAt=now; lowAt=0; }
       else if(frame.powerMv<hw::powerOffMv) { highAt=0; if(!lowAt) lowAt=now; }
       const bool wasActive=frame.active;
       if(!frame.active&&!frame.booting&&highAt&&now-highAt>=100) frame.active=true;
-      if(frame.active&&lowAt&&now-lowAt>=500) frame.active=false;
+      if(!fingersonic::modelB&&frame.active&&lowAt&&now-lowAt>=500) frame.active=false;
       if(wasActive&&!frame.active) { newReady(); frame.menu=false; syncTouch=true; }
       soundActive(frame.active);
     }
@@ -149,8 +149,13 @@ void task(void*) {
     if(now-lastBattery>=1000) {
       lastBattery=now;
       frame.batteryMv=analogReadMilliVolts(hw::battery)*3;
-      const bool ch=digitalRead(hw::charge),st=digitalRead(hw::standby);
-      frame.charging=ch&&!st; frame.full=!ch&&st;
+      if (fingersonic::modelB) {
+        frame.charging=analogReadMilliVolts(fingersonic::chargeDetect)>fingersonic::chargeDetectThresholdMv;
+        frame.full=false;
+      } else {
+        const bool ch=digitalRead(hw::charge),st=digitalRead(hw::standby);
+        frame.charging=ch&&!st; frame.full=!ch&&st;
+      }
       const int mode=(frame.charging||frame.full)?(frame.active?1:2):0;
       if(mode!=batteryMode) { batteryMode=mode; batteryCount=0; batterySum=0; }
       if(now-bootAt>=1000&&frame.batteryMv>=2500) { batterySum+=frame.batteryMv; ++batteryCount; }
@@ -248,9 +253,11 @@ void runtimeBegin() {
   game.init(frame.config.difficulty,frame.config.best[frame.config.difficulty]);
   frames=xQueueCreate(1,sizeof(Frame)); saveRequests=xQueueCreate(1,sizeof(Config)); notices=xQueueCreate(4,sizeof(Notice));
   pinMode(hw::encoderA,INPUT_PULLUP); pinMode(hw::encoderB,INPUT_PULLUP); pinMode(hw::encoderButton,INPUT_PULLUP);
-  pinMode(hw::joystickButton,INPUT_PULLUP); pinMode(hw::charge,INPUT); pinMode(hw::standby,INPUT);
+  pinMode(hw::joystickButton,INPUT_PULLUP);
+  if (!fingersonic::modelB) { pinMode(hw::charge,INPUT); pinMode(hw::standby,INPUT); }
   pinMode(hw::reservedOutput,OUTPUT); digitalWrite(hw::reservedOutput,LOW);
-  pinMode(hw::power,INPUT_PULLDOWN); analogReadResolution(12);
+  if (!fingersonic::modelB) pinMode(hw::power,INPUT_PULLDOWN);
+  analogReadResolution(12);
   for(int pin:{hw::power,hw::battery,hw::joystickX,hw::joystickY}) { analogRead(pin); analogSetPinAttenuation(pin,ADC_11db); }
   if(!frames||!saveRequests||!notices) { Serial.println("[PEA] Queue allocation failed"); return; }
   publish(); soundEnabled(frame.config.sound);

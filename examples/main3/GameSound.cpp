@@ -50,7 +50,8 @@ void task(void*) {
   i2s_std_config_t standard{};
   standard.clk_cfg=I2S_STD_CLK_DEFAULT_CONFIG(hw::sampleRate);
   standard.slot_cfg=I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT,I2S_SLOT_MODE_STEREO);
-  standard.gpio_cfg.mclk=I2S_GPIO_UNUSED; standard.gpio_cfg.bclk=gpio_num_t(hw::i2sClock);
+  standard.clk_cfg.mclk_multiple=I2S_MCLK_MULTIPLE_256;
+  standard.gpio_cfg.mclk=hw::i2sMclk < 0 ? I2S_GPIO_UNUSED : gpio_num_t(hw::i2sMclk); standard.gpio_cfg.bclk=gpio_num_t(hw::i2sClock);
   standard.gpio_cfg.ws=gpio_num_t(hw::i2sWord); standard.gpio_cfg.dout=gpio_num_t(hw::i2sData); standard.gpio_cfg.din=I2S_GPIO_UNUSED;
   if(error==ESP_OK) error=i2s_channel_init_std_mode(channel,&standard);
   if(error!=ESP_OK) {

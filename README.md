@@ -10,6 +10,21 @@ Download the entire kit with GitHub's **Code → Download ZIP**, or clone this r
 
 ![Fingersonic front controls](docs/developer/assets/controls-front.png)
 
+## Identify your hardware before developing
+
+Power on Fingersonic Guitar, hold the encoder to open Setting, then open About to read the hardware model. If the menu has no About item, choose Model A.
+
+| Model | Power control | Audio / touch | Model-specific GPIO |
+|---|---|---|---|
+| A | Long press to turn on | MX5102 + MPR121 | GPIO4 STDBY, GPIO8 soft-power state |
+| B | Short press to turn on; double press to turn off | HT5010 + MPR121 | GPIO4 I2S MCLK, GPIO8 charging detect |
+
+Read the [A/B model guide](docs/developer/HARDWARE_MODELS.md), select the [board header](include/FingersonicBoard.h), and use [boards.json](hardware/boards.json) when generating firmware with an AI coding tool. GPIO4 and GPIO8 require different initialization by model. The [hardware diagnostics example](examples/hardware_diagnostics/README.md) builds for either model.
+
+The [AI quick start](docs/developer/AI_QUICKSTART.md) lists the files to read, a concrete development prompt and Arduino/ESP-IDF model-selection commands.
+
+The [validation record](docs/developer/VALIDATION.md) covers all six A/B example builds and the physical checks to perform on each model.
+
 ## Custom firmware demo
 
 [Watch the custom firmware demo on YouTube Shorts](https://youtube.com/shorts/IivDG06t62U?feature=share).
@@ -20,6 +35,7 @@ See an example of what you can create with your own App0 firmware. Use it as ins
 
 | Document | Content |
 |---|---|
+| [Hardware models](docs/developer/HARDWARE_MODELS.md) | Identify A/B, power behavior, MCLK and charge GPIOs |
 | [Development guide](FIRMWARE_DEVELOPMENT_GUIDE.md) | GPIO, electrodes, power, DAC, LEDs, display, development platforms and Wi-Fi uploads |
 | [Optional app protocol](docs/developer/APP_INTERACTION.md) | Settings, chord symbols, custom chords, follow targets and receipts |
 | [SoundFont guide](docs/developer/SOUNDFONT.md) | Exact guitar/drum/piano presets, Lead roles and replacement compatibility |
@@ -38,7 +54,7 @@ Windows/macOS users can use [FingersonicUploader](https://fingersonic.net/blogs/
 
 The included recovery bank has five guitars at Bank 0/Programs 0–4, Standard Kit at Bank 128/Program 0, and Piano at Bank 128/Program 1. It restores sounds only. The [official recovery tool](http://update.fingersonic.cn/FingersonicGuitarUploader/) restores official App0 firmware and the official sound bank as separate Wi-Fi uploads.
 
-This kit does not include private manufacturer firmware source or system images. App integration is optional; third-party applications can use the published hardware interfaces independently.
+The manufacturer SF2 engine remains private. This kit publishes hardware contracts and reference applications using independent audio code. App integration is optional; third-party applications can use the published hardware interfaces independently.
 
 The [FM Studio main2 example](examples/main2/README.md) is provided for developer reference and testing under Apache License 2.0, with its bundled DaisySP subset retaining the MIT license. **main2 is not official Fingersonic Guitar firmware and must not be used as an official recovery image.**
 

@@ -2,6 +2,10 @@
 
 This folder includes **Fingersonic_Gtr_H.sf2**, the recovery sound bank supplied with this documentation package. Upload it through the existing App1 Wi-Fi uploader to restore the guitar, drum and piano sound resources.
 
+## Choose the matching hardware
+
+Power on, hold the encoder to open Setting, then check About. If About is absent, choose A. A uses MX5102 + MPR121 with long-press power-on. B uses HT5010 + MPR121 with short-press power-on and double-press power-off. Select the matching A/B official application in the recovery tool. The included SF2 is audio data shared by the models; it does not change the hardware profile.
+
 ## Return to the official instrument
 
 After experimenting with reference or third-party firmware, return to the original Fingersonic Guitar experience with the **[official firmware and sound-bank recovery tool](http://update.fingersonic.cn/FingersonicGuitarUploader/)**.
@@ -9,7 +13,7 @@ After experimenting with reference or third-party firmware, return to the origin
 **main2/FM Studio is a reference and test example, not official product firmware or an official recovery image.** Restoring official App0 brings back the official instrument behavior; restoring SF2 brings back its sounds. These are separate uploads.
 
 1. Connect your computer or phone to a normal Internet connection and open the official tool. Select **Firmware Update** and wait until the selected official file is ready. Keep the page open.
-2. Enter preinstalled App1: disconnect charging power, turn off, hold the encoder, then turn on and keep holding until Burn Mode appears.
+2. Enter preinstalled App1: disconnect charging power, turn off, hold the encoder, operate your model's power control to turn on and keep holding until Burn Mode appears.
 3. Join **Fingersonic**, password **88888888**. Complete the page's confirmations, start the upload and wait for the device to finish and restart.
 4. If you changed the sound bank, reconnect to the Internet, select **Official SoundFont** and wait for it to be ready. Re-enter App1, rejoin its hotspot and upload the sound bank. Wait for restart again.
 
@@ -29,7 +33,7 @@ main2 itself leaves the existing SF2 in place, so returning from that example no
 
 ## Restore the sound bank
 
-1. Enter the preinstalled App1 uploader. For a cold start, disconnect charging power, hold the encoder button, turn the device on, and keep holding until the uploader is ready.
+1. Enter the preinstalled App1 uploader. For a cold start, disconnect charging power, hold the encoder button, operate your model's power control to turn on, and keep holding until the uploader is ready.
 2. Connect to Wi-Fi **Fingersonic**, password **88888888**.
 3. On Windows or macOS, use [FingersonicUploader](https://fingersonic.net/blogs/apps/fingersonicuploader-upload-custom-sounds-to-your-fingersonic) to upload this `.sf2` file.
 4. Wait for the upload to finish and the device to restart. Check the five guitars, drum pads and piano part.

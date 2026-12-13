@@ -38,11 +38,13 @@ def motion(ticks,paused):
 assert motion(0,0)!=motion(10,0), 'running game must move beans/enemies'
 assert motion(0,1)==motion(10,1), 'paused game must not advance'
 print('PASS: real game model moves on screen and stays still while paused')
-firmware=ROOT/'build'/'main3.ino.bin'
-if firmware.exists():
+firmwares=[ROOT/'build'/'main3.ino.bin', *sorted((ROOT/'build').glob('*/main3.ino.bin'))]
+for firmware in firmwares:
+    if not firmware.exists():
+        continue
     binary=firmware.read_bytes()
     assert 0<len(binary)<=0x200000
-    table=(ROOT/'build'/'main3.ino.partitions.bin').read_bytes()
+    table=firmware.with_name('main3.ino.partitions.bin').read_bytes()
     apps={}
     for offset in range(0,len(table)-31,32):
         magic,kind,subtype,address,size,label,flags=struct.unpack_from('<HBBII16sI',table,offset)

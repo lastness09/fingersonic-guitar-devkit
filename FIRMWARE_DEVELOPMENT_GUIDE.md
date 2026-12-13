@@ -1,10 +1,21 @@
 # Fingersonic Hardware Interfaces and Third-Party Firmware Guide
 
-Document version: 2.0 · Updated: 2026-10-13 · Hardware: single ESP32-S3 with ST7735S color display
+Document version 3.0 · Updated 2026-12-14 · Hardware models A and B
 
 Turn Fingersonic into a groovebox, synthesizer, sampler, music player, MIDI controller or wireless remote. Third-party App0 firmware can redefine the six touch strings, two dual-electrode slider groups, joystick, encoder, LED ring and display.
 
 **User firmware updates are limited to App0. Users may also replace the SF2 sound bank. Both uploads use the preinstalled App1 Wi-Fi uploader.** App1, the bootloader, partition table and system configuration remain manufacturer-managed. Development does not require the manufacturer's private firmware source; this package describes hardware interfaces, public libraries, recommended application design and optional communication protocols.
+
+## Identify your hardware before developing
+
+Power on Fingersonic Guitar, hold the encoder to open Setting, then open About to read the hardware model. If the menu has no About item, choose Model A.
+
+| Model | Power control | Audio / touch | Model-specific GPIO |
+|---|---|---|---|
+| A | Long press to turn on | MX5102 + MPR121 | GPIO4 STDBY, GPIO8 soft-power state |
+| B | Short press to turn on; double press to turn off | HT5010 + MPR121 | GPIO4 I2S MCLK, GPIO8 charging detect |
+
+Read the [A/B model guide](docs/developer/HARDWARE_MODELS.md), select the [board header](include/FingersonicBoard.h), and use [boards.json](hardware/boards.json) when generating firmware with an AI coding tool. GPIO4 and GPIO8 require different initialization by model. The [hardware diagnostics example](examples/hardware_diagnostics/README.md) builds for either model.
 
 ## Contents
 
@@ -74,11 +85,11 @@ Names such as TOP/BOTTOM and UP/DOWN originate from the horizontal orientation. 
 | Flash | 16 MiB layout; App0 occupies 2 MiB |
 | PSRAM | OPI configuration; actual capacity depends on the installed module |
 | Touch controller | MPR121, 12 electrodes; I2C address 0x5A–0x5D |
-| Audio DAC | PCM5102-family interface; I2S input and analog output circuit |
+| Audio DAC | A uses MX5102; B uses HT5010 with GPIO4 MCLK |
 | Display | 0.96-inch ST7735S; physical 80×160, application landscape 160×80 |
 | LEDs | 16 WS2812-type RGB LEDs; GRB byte order |
 | Inputs | Two-axis potentiometer joystick and incremental encoder, each with a push switch |
-| Battery | Product-rated 1500 mAh; divider voltage sensing and two charging-status inputs |
+| Battery | Divider voltage sensing on GPIO1; charging interface depends on model |
 | Communications | USB MIDI, BLE MIDI; Wi-Fi for App1 uploads |
 
 The full module ordering code, actual PSRAM capacity and charger/amplifier/power-chip part numbers depend on the hardware revision. Software settings such as OPI and 16 MB do not specify the complete hardware bill of materials. Confirm the device revision before designing additional connections.
@@ -87,44 +98,45 @@ The full module ordering code, actual PSRAM capacity and charger/amplifier/power
 
 ## 4. Complete GPIO reference
 
-Directions are relative to the ESP32-S3. MCU inputs use 3.3 V logic. GPIO numbers are not connector pin positions. An unassigned signal is not automatically exposed or available for expansion.
+Directions are relative to ESP32-S3. Use 3.3 V logic. GPIO numbers are MCU signals; E numbers are MPR121 electrodes. Select A/B before initialization.
 
-| GPIO | Function | Mode/polarity | Notes |
-|---:|---|---|---|
-| 0 | Boot-strapping reserve | Keep existing wiring | Not a user control interface |
-| 1 | Battery-divider ADC | ADC1, 12-bit, 11/12 dB attenuation | Calibrated sense millivolts ×3 |
-| 2 | CHRG status | Digital INPUT | Interpret together with GPIO4 |
-| 3 | Unassigned/boot-related | Do not initialize | Confirm hardware before expansion |
-| 4 | STDBY status | Digital INPUT | Interpret together with GPIO2 |
-| 5 | Joystick Y | ADC1 | Calibrate center and orientation |
-| 6 | Joystick X | ADC1 | Share ADC access with battery and power sensing |
-| 7 | Joystick SW | INPUT_PULLUP, pressed LOW | Debounce in software |
-| 8 | Soft-power state | ADC with internal pulldown | Input only; does not latch power |
-| 9 | TFT backlight control | OUTPUT, HIGH enables | Controls the backlight circuit |
-| 10 | TFT CS | OUTPUT | SPI chip select, not a touch electrode |
-| 11 | MPR121 SDA | Bidirectional I2C | Pull up to 3.3 V |
-| 12 | MPR121 SCL | I2C | 400 kHz |
-| 13 | TFT SCLK | SPI output | Display clock |
-| 14 | TFT MOSI/SDA | SPI output | Display SDA is not touch-bus SDA |
-| 15 | Unassigned | Do not initialize | Availability depends on hardware |
-| 16–17 | Reserved in the public interface | No user expansion | Do not drive |
-| 18 | TFT DC/RS | OUTPUT | Data/command selection |
-| 19 | USB D− | Native USB | Do not repurpose |
-| 20 | USB D+ | Native USB | Do not repurpose |
-| 21 | TFT RESET | OUTPUT, active LOW | Display reset |
-| 22–25 | These GPIO numbers do not exist on S3 | — | Do not assume consecutive numbering |
-| 26–37 | Flash/OPI PSRAM reserved range | No user expansion | Reserve the entire range |
-| 38 | Encoder A/CLK | INPUT_PULLUP | Quadrature input |
-| 39 | Encoder B/DT | INPUT_PULLUP | Quadrature input |
-| 40 | I2S BCLK | OUTPUT | DAC bit clock |
-| 41 | I2S DOUT | OUTPUT | Connects to DAC DIN |
-| 42 | I2S WS/LRCLK | OUTPUT | Connects to DAC LCK/LRCLK |
-| 43–44 | Default debug-UART functions | Platform-dependent | Do not assume free expansion |
-| 45–46 | Boot-related reserve | Do not initialize | Keep existing wiring |
-| 47 | Encoder SW | INPUT_PULLUP, pressed LOW | Also read by the preinstalled bootloader |
-| 48 | LED-ring DIN | RMT output | GRB, MSB first |
 
-I2S DIN, MCLK and MPR121 IRQ are not used. The current interface does not promise audio recording, an SD-card connector or extra headers. Base applications on the published hardware connections.
+| ESP32-S3 GPIO | Model A | Model B | Electrical role |
+|---|---|---|---|
+| 0 | Boot strap | Boot strap | Preserve board wiring |
+| 1 | Battery ADC | Battery ADC | Calibrated divider mV ×3 |
+| 2 | CHRG input | Unassigned | B has no published CHRG input |
+| 3 | Reserved | Reserved | Boot-related signal |
+| 4 | STDBY input | I2S MCLK output | B requires 256×Fs |
+| 5 | Joystick Y ADC | Joystick Y ADC | Calibrate each instrument |
+| 6 | Joystick X ADC | Joystick X ADC | Shared ADC access |
+| 7 | Joystick switch | Joystick switch | Pullup; pressed LOW |
+| 8 | Soft-power ADC with pulldown | Charge-detect ADC | A ≥2600 mV/100 ms starts; B >2500 mV charges |
+| 9 | TFT backlight | TFT backlight | HIGH enables drive circuit |
+| 10 | TFT CS | TFT CS | SPI chip select |
+| 11 | MPR121 SDA | MPR121 SDA | I2C; 3.3 V pullups |
+| 12 | MPR121 SCL | MPR121 SCL | I2C; 400 kHz |
+| 13 | TFT SCLK | TFT SCLK | SPI clock output |
+| 14 | TFT MOSI | TFT MOSI | Write-only display data |
+| 15 | Unassigned | Unassigned | Physical availability unconfirmed |
+| 16–17 | Reserved | Reserved | Preserve existing board connections |
+| 18 | TFT DC | TFT DC | Command/data output |
+| 19 | USB D− | USB D− | Native USB data |
+| 20 | USB D+ | USB D+ | Native USB data |
+| 21 | TFT reset | TFT reset | Active LOW |
+| 22–25 | Absent GPIO numbers | Absent GPIO numbers | ESP32-S3 numbering gap |
+| 26–37 | Flash/OPI PSRAM reserve | Flash/OPI PSRAM reserve | Keep entire range reserved |
+| 38 | Encoder CLK/A | Encoder CLK/A | INPUT_PULLUP |
+| 39 | Encoder DT/B | Encoder DT/B | INPUT_PULLUP |
+| 40 | I2S BCLK | I2S BCLK | DAC clock |
+| 41 | I2S DOUT | I2S DOUT | DAC data input |
+| 42 | I2S WS/LRCLK | I2S WS/LRCLK | DAC word clock |
+| 43–44 | Debug UART reserve | Debug UART reserve | Preserve platform wiring |
+| 45–46 | Boot reserve | Boot reserve | Preserve platform wiring |
+| 47 | Encoder switch | Encoder switch | Pullup; LOW pressed; cold-start recovery |
+| 48 | LED DIN | LED DIN | 16 pixels; GRB |
+
+Use 3.3 V logic and a common ground. A blank/unassigned function does not establish an exposed expansion header. MPR121 IRQ and audio DIN are unused. A has no audio MCLK output; B requires MCLK on GPIO4.
 
 ## 5. Touch strings and slider groups
 
@@ -150,7 +162,9 @@ String 6→1 electrode order is `{1,0,3,4,6,7}`. Standard open-string MIDI notes
 
 ### 5.1 Pitch and drum pads
 
-Default pitch gestures: **left E2→right E5 targets +8191; right E5→left E2 targets −8191**. The sequence window is 700 ms. Slewing toward the target and returning to center after both pads are released take approximately 500 ms each. The signed center is 0; the MIDI-wire center is 8192. The default sound engine uses approximately ±2 semitones; external engines use their own configured bend range.
+Current Model B firmware uses direct pad holds. Touch right E5 to target +8191 or left E2 to target −8191. If both are held, the most recently touched pad wins. Release that pad to return to the other held pad; release both to return to center. Earlier A firmware uses a left-to-right or right-to-left sweep within 700 ms for positive or negative bend. These are application gesture choices over the same electrodes.
+
+Slewing toward the target and returning to center take approximately 500 ms each. The signed center is 0; the MIDI-wire center is 8192. The default sound engine uses approximately ±2 semitones; external engines use their own configured bend range. Match the behavior your firmware actually implements when documenting controls.
 
 In drum-pad mode, left E2 triggers Kick 36 and right E5 triggers Snare 38 on human MIDI Channel 10. Release old notes/bend state before changing modes. A pad already held during a mode change should be released before it can trigger again.
 
@@ -186,7 +200,7 @@ Touch threshold register: `0x41+2*E`; release threshold: `0x42+2*E`. Reserved E1
 
 Measure idle values, individual touches, release, sweeps and simultaneous touches. Compare battery and charging operation. Grip, grounding, moisture and electrode area affect delta. Reuse readings within a scan instead of performing extra transactions only for logging.
 
-Default strings prepare a note on contact and sound on release. Reference velocity mapping uses delta7–170 and Velocity 50–127; contacts shorter than 35 ms can use adjacent-string compensation within 120 ms. Automatic note release is approximately 3 s. A synthesizer may instead sound on press and stop on release; document that behavior.
+Default strings prepare a note on contact and sound on release. Current B velocity mapping uses delta 7–320 and velocity 50–127; earlier A firmware used delta 7–170. Contacts shorter than 35 ms can use adjacent-string compensation within 120 ms. Automatic note release is approximately 3 s. A synthesizer may instead sound on press and stop on release; document that behavior.
 
 ## 7. Battery voltage and charging status
 
@@ -196,65 +210,56 @@ BAT+ -- 200k ohm --+-- GPIO1 (ADC)
                    +-- 0.1uF ----- GND (recommended divider filter)
 ```
 
-Use calibrated millivolts: `battery_mV = ADC_mV * 3`. Never connect raw battery voltage directly to a GPIO. Reject zero/failed battery-divider samples. A suitable display strategy samples once per second, averages 30 readings, and limits each display update to a 3-percentage-point change.
+Use calibrated millivolts and calculate `battery_mV = ADC_mV * 3`. Share the ADC lock with joystick and GPIO8 reads. Initialize each ADC channel before setting attenuation. Reject zero/failed battery-divider samples; a sample skipped because the mutex is busy does not establish a voltage transition.
 
-| Display condition | 0% endpoint | 100% endpoint |
-|---|---:|---:|
-| Full runtime, charging path | 3.620 V | 4.150 V |
-| Standby, charging path | 3.670 V | 4.210 V |
-| Not charging | 3.170 V | 3.850 V |
+| Model | Charging inputs | Interpretation |
+|---|---|---|
+| A | CHRG GPIO2 and STDBY GPIO4 | 1/0 charging; 0/1 full after four valid confirmations; 0/0 idle; 1/1 fault |
+| B | Calibrated GPIO8 ADC | >2500 mV charging; ≤2500 mV non-charging; no separate full/fault status |
 
-Between endpoints, display `round((V-empty)*99/(full-empty))`; show 100% at the full endpoint. These are empirical display curves, not battery-protection thresholds or a precision fuel gauge.
+A's standby full confirmation also requires battery voltage ≥4.210 V. B uses GPIO4 for audio MCLK and does not read it for charging. B samples the two power ADC channels every 500 ms and averages 60 readings for a 30-second display update; A's reference samples battery every 1000 ms and averages 30. The display limits each update to a 3-percentage-point change.
 
-| CHRG/GPIO2 | STDBY/GPIO4 | Device interpretation |
-|---:|---:|---|
-| 1 | 0 | Charging |
-| 0 | 1 | Full after four consecutive valid samples; charging until confirmed |
-| 0 | 0 | Not charging |
-| 1 | 1 | Fault |
+| Display condition | 0% endpoint | 100% endpoint | Applies to |
+|---|---:|---:|---|
+| Running, charging | 3.620 V | 4.150 V | A/B |
+| Standby, charging | 3.670 V | 4.210 V | A |
+| Non-charging | 3.170 V | 3.850 V | A/B |
 
-App0 standby also requires at least 4.210 V before accumulating full-charge confirmation. The table describes MCU-observed board logic; it is not a generic bare charger-chip polarity table. App1 displays battery status independently using the running charging/non-charging curves.
+These empirical display curves do not replace battery protection or provide a precision fuel gauge. B's charging indication alone cannot confirm charge completion. The [model guide](docs/developer/HARDWARE_MODELS.md) contains the complete model-specific logic.
 
 ## 8. Soft-power state
 
-![Cold-start recovery and soft power](docs/developer/assets/boot-power-flow.png)
+![Model-specific startup and recovery](docs/developer/assets/boot-power-flow.png)
 
-GPIO8 is a power-state input, not a power-latch output. Start battery/display/power sensing first, then initialize the full audio, touch, LED and wireless systems after the threshold is confirmed.
+Model A uses long-press power-on. Read GPIO8 as a power-state ADC input with pulldown. Sample about every 100 ms. Require ≥2600 mV for 100 ms before full initialization. Once established runtime is active, ≤2600 mV for 200 ms requests shutdown into the standby/restart path. Ignore startup-load dips until initialization completes. End notes and send a completed black LED frame before restarting. Battery/display/power monitoring remain available in A's charging standby.
 
-| State | Condition | Action |
-|---|---|---|
-| Standby | GPIO8 ≥ 2600 mV for 100 ms | Allow full initialization |
-| Initializing | Full runtime not established yet | Ignore brief startup-load dips as shutdown requests |
-| Running | GPIO8 ≤ 2600 mV for 200 ms | Stop sound, send a black LED frame, enter standby state and restart |
+Model B uses short-press power-on and double-press power-off. Start full initialization when the board is supplied. GPIO8 only detects charging and never gates application startup or shutdown. On B, low GPIO8 while unplugged is an expected condition. The power control's on/off behavior is provided by the hardware circuit.
 
-Sample every 100 ms; response time includes sampling gaps. A zero-millivolt power sample is valid as ground only when the digital input is also LOW. Do not accumulate stable time from failed/busy reads. GPIO1/5/6/8 share an ADC access domain: protect configuration and complete joystick sample sequences with the same mutex.
-
-The default logo lasts about 5 s. You may design your own UI while retaining power/battery handling. While charging, the MCU may already be running in standby; releasing soft power does not necessarily execute the cold-start boot selection again.
+The encoder button on GPIO47 has menu and preinstalled cold-start App1 roles. Its menu hold is separate from the physical power-control gestures. See [hardware identification](docs/developer/HARDWARE_MODELS.md) before building.
 
 ## 9. DAC and I2S audio
 
-| Signal | GPIO | DAC connection |
-|---|---:|---|
-| BCLK | 40 | BCLK |
-| DOUT | 41 | DIN |
-| WS/LRCLK | 42 | LCK/LRCLK |
-| MCLK/DIN | Unused | No current input contract |
+| Signal | Model A | Model B |
+|---|---|---|
+| DAC | MX5102 | HT5010 |
+| BCLK | GPIO40 | GPIO40 |
+| DOUT → DAC input | GPIO41 | GPIO41 |
+| WS/LRCLK | GPIO42 | GPIO42 |
+| MCLK | Unused | GPIO4, 256×Fs |
+| Audio DIN | Unused | Unused |
 
-Reference configuration: S3 master, standard Philips I2S, 44100 Hz, 16-bit stereo, two DMA buffers of 256 frames. A block lasts about 5.80 ms and occupies 1024 bytes, interleaved `L0,R0,L1,R1,...`. BCLK depends on slot width and channel configuration; it is not the sample rate.
+Use the S3 as master with Philips I2S, 44100 Hz and 16-bit stereo. Two DMA descriptors of 256 frames match the current platform baseline. A frame contains left and right samples, interleaved `L0,R0,L1,R1,...`. A 256-frame block lasts about 5.80 ms and occupies 1024 bytes.
+
+Model A leaves MCLK unrouted. Model B routes MCLK from the same I2S peripheral to GPIO4 at 256×44100 = 11,289,600 Hz. Initialize `gpio_cfg.mclk = GPIO_NUM_4` and `clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_256` for B. A's `I2S_GPIO_UNUSED` MCLK setup is incomplete for B.
 
 ```text
-Oscillator / sample playback / MP3 decoder
-                 |
-      Envelope, mixing, effects, limiter
-                 |
-       Signed 16-bit stereo PCM
-                 |
-             I2S DMA
-                 |
-      DAC -> analog audio circuit
+Oscillator / sampler / player → envelope / mixing / effects / limiter
+                             → signed stereo PCM → I2S DMA → DAC → analog audio
 ```
 
-The DAC converts PCM to analog audio. Synthesis, sampling and decoding run in application software. Continuously supply DMA, including silence. Audio timing must not depend on display refresh. Keep file writes, network waits and heavy logging out of the audio task; deliver control changes through queues.
+Continuously supply PCM, including silence between notes. Keep Flash writes, rendering and network waits out of the audio producer. Limit finite sample values before conversion to int16. The B instrument's 8 dB software gain is an application choice. Start your own engine at low gain and measure headroom. The DAC interface supports independently developed synthesizers, samplers and decoders. The manufacturer's SF2 engine is private.
+
+Use the [public I2S example](docs/developer/EXAMPLES.md#3-native-i2s-output) or [buildable diagnostics](examples/hardware_diagnostics/README.md). Raw driver details are documented by [Espressif](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32s3/api-reference/peripherals/i2s.html).
 
 ## 10. Synthesizers, samplers and players
 
@@ -358,9 +363,9 @@ The compatibility partition name/subtype is spiffs, but the filesystem format is
 
 ### 17.1 Enter the existing App1
 
-For a true cold start, disconnect charging power and fully turn the device off. Hold the encoder button, turn on, and keep holding for at least about half a second until App1 is ready. This manufacturer-provided entry does not depend on a working App0.
+Identify A/B first and prepare a matching App0 file. For a true cold start, disconnect charging power and fully turn the device off. Hold the encoder button, operate the model's power control to turn on, and keep holding for at least about half a second until App1 is ready. This manufacturer-provided entry does not depend on a working App0.
 
-While charging, the MCU may already be in standby. A soft-power switch action may not execute cold-start selection. Default App0 also enters App1 when String 6/E1 is held and the encoder is pressed/released five times within 2 s. Third-party firmware must explicitly state whether it preserves this gesture.
+On Model A while charging, the MCU may already be in standby. A soft-power switch action may not execute cold-start selection. Default App0 also enters App1 when String 6/E1 is held and the encoder is pressed/released five times within 1 s. Third-party firmware must explicitly state whether it preserves this gesture.
 
 Other optional entries include the app's ENTER_BURN command or your own update shortcut. These select the existing App1; they do not update App1 itself. Contact the manufacturer if App1 cannot start or its hotspot cannot be recovered.
 
@@ -410,7 +415,7 @@ The package also includes [Fingersonic_Gtr_H.sf2](recovery/Fingersonic_Gtr_H.sf2
 
 ## 18. Arduino development
 
-Recommended baseline: ESP32 Core 3.3.2, ESP32S3 Dev Module, 240 MHz CPU, 16 MB Flash, OPI PSRAM and Custom partitions. Put the published partitions.csv in your sketch directory. USB-OTG/TinyUSB serves MIDI; configure CDC for your own debugging needs.
+Identify the model and set `FINGERSONIC_HW_MODEL=1` for A or `=2` for B in all translation units. Recommended baseline: ESP32 Core 3.3.2, ESP32S3 Dev Module, 240 MHz CPU, 16 MB Flash, OPI PSRAM and Custom partitions. Put the published partitions.csv in your sketch directory. USB-OTG/TinyUSB serves MIDI; configure CDC for your own debugging needs.
 
 Write your own setup/loop and use public libraries for peripherals/audio. The manufacturer's private project is not required. In Arduino IDE, export the compiled application binary, then upload that BIN through App1 Wi-Fi.
 
@@ -422,7 +427,7 @@ The final path is your own project. Compilation generates files only. Select MyF
 
 ## 19. ESP-IDF development
 
-Start with IDF 5.5.1. Create an esp32s3 application, organize your own CMake components, and initialize from app_main. Use the published partition layout, 16 MB Flash and the actual OPI PSRAM configuration. Build an App0 application image only.
+Start with IDF 5.5.1 and the selected board profile from [boards.json](hardware/boards.json). Set A/B globally in the CMake component definitions. Create an esp32s3 application, organize your own CMake components, and initialize from app_main. Use the published partition layout, 16 MB Flash and the actual OPI PSRAM configuration. Build an App0 application image only.
 
 ```powershell
 idf.py set-target esp32s3
@@ -468,7 +473,7 @@ See [Dependencies](docs/developer/DEPENDENCIES.md) for upstream links/install co
 
 ## 21. Initialization and task scheduling
 
-Recommended order: establish synchronization→configure inputs→mount data files→display battery/sense power→confirm full-power request→initialize touch/audio/LED/MIDI→run.
+Select A/B, establish synchronization, configure ADC/input channels, mount existing files without formatting, then initialize display and battery monitoring. A confirms the GPIO8 full-power request before touch/audio/LED/MIDI. B initializes them when supplied and uses GPIO8 only for charging.
 
 | Task | Responsibilities | Recommendation |
 |---|---|---|
@@ -485,7 +490,7 @@ Use monotonic time and deadlines for gestures, holds and bend ramps. Do not bloc
 
 ## 22. Public API examples
 
-For a complete buildable reference/test application, see [FM Studio main2](examples/main2/README.md). **It is not official Fingersonic Guitar firmware or an official recovery image.** Its open-source App0 combines FM synthesis, a five-track sequencer, inputs, battery/standby handling, display, RMT LEDs, independent NVS storage and entry to the existing App1. The example includes build instructions, public dependencies, licensing and optional host tests. Its control mappings, 32 kHz audio and power hysteresis are described in its own README.
+Start with the [A/B hardware diagnostics](examples/hardware_diagnostics/README.md). For a complete buildable reference/test application, see [FM Studio main2](examples/main2/README.md). **It is not official Fingersonic Guitar firmware or an official recovery image.** Its open-source App0 combines FM synthesis, a five-track sequencer, inputs, battery/standby handling, display, RMT LEDs, independent NVS storage and entry to the existing App1. The example includes build instructions, public dependencies, licensing and optional host tests. Its control mappings, 32 kHz audio and power hysteresis are described in its own README.
 
 [Examples](docs/developer/EXAMPLES.md) use public Arduino/Adafruit libraries and standard IDF drivers: ADC locking/calibrated voltage, MPR121 thresholds/masks, I2S blocks, ST7735S initialization and selection of the existing App1. Integrate the snippets into your own setup/loop or app_main and handle errors; they are not complete firmware.
 
@@ -515,7 +520,8 @@ Names and structure are up to the developer. No manufacturer-private function se
 | Drum pads do not bend pitch | DRUM_PAD versus PITCH_BEND; release after mode change |
 | String sounds on release | Default prepare/release behavior; implement press-to-sound if desired |
 | Meter/tempo unresponsive | RightE8 hold; left E9 three taps; mode/pattern-playback restrictions |
-| Standby only | GPIO8 calibrated voltage, 2600 mV confirmation and ADC locking |
+| Standby only | A needs GPIO8 power confirmation; B must start independently of GPIO8 |
+| B silent or charger-dependent | Select B; generate MCLK4; remove A charging/power GPIO initialization |
 | Cropped/misaligned display | Mini80×160, rotation 3, offsets 24/0 |
 | Red/blue swapped | MADCTL BGR and inversion setting |
 | No audio | GPIO40/41/42, I2S format, full-power state, engine/volume/PCM supply |

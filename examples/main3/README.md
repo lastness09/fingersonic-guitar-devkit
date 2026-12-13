@@ -1,5 +1,16 @@
 # Pea Defense
 
+## Select hardware A or B before building
+
+Power on, hold the encoder to open Setting, and check About. If About is absent, choose A. A uses MX5102 + MPR121 and long-press power-on. B uses HT5010 + MPR121, short-press power-on and double-press power-off.
+
+Build with `./build.ps1 -Hardware A` or `./build.ps1 -Hardware B`. Artifacts are in `build/A/` or `build/B/`. A is the fallback. Arduino IDE users can edit the default in `FingersonicBoard.h` to 1 or 2 before compiling. The choice must apply to every source file.
+
+The B build generates GPIO4 MCLK at 256×Fs, runs audio at 44100 Hz and starts without a GPIO8 power gate. GPIO8 reports charging (>2500 mV); GPIO2/4 are not initialized as charging inputs. A retains this example's original sample rate, startup presentation and power hysteresis described below. Those timing values are example behavior. The [model guide](../../docs/developer/HARDWARE_MODELS.md) documents the official hardware interface.
+
+Physical A/B validation is required before distributing this example as device-tested. Install the application BIN through preinstalled App1 Wi-Fi, selecting the artifact for your model.
+
+
 **Experimental App0 reference/test application; not official Fingersonic Guitar firmware or an official recovery image.**
 
 A six-lane pixel defense game played directly on Fingersonic Guitar's six touch strings. Instead of playing notes, tap a string to fire a pea down its matching lane and keep approaching enemies away from your plants.
@@ -60,10 +71,10 @@ From the repository root, with Arduino CLI installed:
 
 ```sh
 cd examples/main3
-arduino-cli compile --fqbn 'esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,CPUFreq=240,FlashMode=qio,FlashSize=16M,PartitionScheme=custom,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1' --build-path './build' .
+arduino-cli compile --fqbn 'esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,CPUFreq=240,FlashMode=qio,FlashSize=16M,PartitionScheme=custom,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1' --build-property 'compiler.cpp.extra_flags=-DFINGERSONIC_HW_MODEL=1' --build-path './build/A' .
 ```
 
-On Windows, `./build.ps1` performs the same compilation, checks the App0 size and prints its SHA-256. If Arduino CLI is not on PATH, pass `-Cli` with its executable path. Upload only `build/main3.ino.bin` through App1 Wi-Fi. The partition CSV is for compiling App0; system images are not user update targets.
+For B, change the flag value to 2 and the output directory to build/B. On Windows, `./build.ps1 -Hardware A` or `./build.ps1 -Hardware B` performs the same compilation, checks the App0 size and prints its SHA-256. If Arduino CLI is not on PATH, pass `-Cli` with its executable path. Upload only `build/A/main3.ino.bin` through App1 Wi-Fi. The partition CSV is for compiling App0; system images are not user update targets.
 
 ## Code structure
 

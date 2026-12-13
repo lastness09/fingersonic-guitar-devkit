@@ -15,13 +15,10 @@
 <text x="1050" y="192" dominant-baseline="text-before-edge" fill="#007fbd" font-size="31" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Right: Up / I / E5</text>
 <text x="1050" y="248" dominant-baseline="text-before-edge" fill="#172c45" font-size="23" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">MPR121 electrode E5</text>
 <text x="1050" y="292" dominant-baseline="text-before-edge" fill="#172c45" font-size="23" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Drum: Snare / MIDI Note 38</text>
-<polyline points="680,410 1350,410" fill="none" stroke="#007fbd" stroke-width="4"/>
-<polygon points="1350,410 1337.3937405670624,416.08951747755725 1337.3937405670624,403.91048252244275" fill="#007fbd"/>
-<text x="770" y="425" dominant-baseline="text-before-edge" fill="#007fbd" font-size="26" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Left -&gt; right, E2 -&gt; E5: +8191</text>
-<polyline points="1350,495 680,495" fill="none" stroke="#007fbd" stroke-width="4"/>
-<polygon points="680,495 692.6062594329375,488.91048252244275 692.6062594329375,501.08951747755725" fill="#007fbd"/>
-<text x="770" y="509" dominant-baseline="text-before-edge" fill="#007fbd" font-size="26" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Right -&gt; left, E5 -&gt; E2: -8191</text>
-<text x="620" y="557" dominant-baseline="text-before-edge" fill="#526780" font-size="23" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Sequence: 700 ms; bend/return: 500 ms; both released: center 0</text>
+<text x="620" y="405" dominant-baseline="text-before-edge" fill="#007fbd" font-size="25" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Current B: hold E2 for -8191; hold E5 for +8191</text>
+<text x="620" y="449" dominant-baseline="text-before-edge" fill="#007fbd" font-size="25" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Both held: last touch wins; release both to center</text>
+<text x="620" y="493" dominant-baseline="text-before-edge" fill="#007fbd" font-size="25" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Earlier A: sweep E2 -&gt; E5 (+), E5 -&gt; E2 (-)</text>
+<text x="620" y="550" dominant-baseline="text-before-edge" fill="#526780" font-size="23" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Earlier A sequence: 700 ms. Bend/return: about 500 ms.</text>
 <rect x="60" y="650" width="480" height="218" rx="12" fill="#f2f6fa" stroke="#7054c8" stroke-width="2"/>
 <text x="80" y="664" dominant-baseline="text-before-edge" fill="#7054c8" font-size="27" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Strum / Rhythm</text>
 <text x="80" y="708" dominant-baseline="text-before-edge" fill="#172c45" font-size="22" font-family="Segoe UI,Arial,DejaVu Sans,sans-serif">Below strings; labels N/O</text>

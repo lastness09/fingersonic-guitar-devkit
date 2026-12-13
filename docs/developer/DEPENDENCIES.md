@@ -1,6 +1,6 @@
 # Public Dependencies and Version Baseline
 
-Updated: 2026-10-13. Fix versions while developing, and revalidate USB enumeration, I2S, LED DMA, touch and display when upgrading.
+Updated 2026-12-14. The listed versions are a reproducible baseline for this kit. Fix versions while developing, and revalidate USB enumeration, I2S, LED DMA, touch and display when upgrading.
 
 | Component | Recommended baseline | Upstream |
 |---|---|---|
@@ -16,7 +16,7 @@ Updated: 2026-10-13. Fix versions while developing, and revalidate USB enumerati
 | Control Surface | 2.0.0 | [tttapa](https://github.com/tttapa/Control-Surface) |
 | Pure IDF application | 5.5.1 suggested starting point | Align with the Arduino Core baseline, then validate your application |
 
-Use Arduino IDE 2.x or Arduino CLI. Wire/SPI/FS/LittleFS/WiFi/WebServer/USB come with the Core; FreeRTOS/I2S/RMT with IDF. MPR121 examples require MPR121/BusIO; TFT examples require GFX/ST7735; raw I2S uses the platform driver.
+Use Arduino IDE 2.x or Arduino CLI. Select Model A/B before building. Both use the same public libraries, with B routing MCLK4 and charging ADC8. Wire/SPI/FS/LittleFS/WiFi/WebServer/USB come with the Core; FreeRTOS/I2S/RMT with IDF. MPR121 examples require MPR121/BusIO; TFT examples require GFX/ST7735; raw I2S uses the platform driver.
 
 ```powershell
 arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json

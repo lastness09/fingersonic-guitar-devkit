@@ -2,12 +2,15 @@
 
 These snippets use public Arduino/Adafruit libraries and standard ESP-IDF drivers. Integrate them into your own project, organize initialization/tasks and handle errors. They are interface examples, not complete firmware. See the [complete guide](../../FIRMWARE_DEVELOPMENT_GUIDE.md).
 
+Select the [hardware model](HARDWARE_MODELS.md) and copy [FingersonicBoard.h](../../include/FingersonicBoard.h) into your sketch first. Set `FINGERSONIC_HW_MODEL` globally to 1 for A or 2 for B. A complete version is in [hardware_diagnostics](../../examples/hardware_diagnostics/README.md).
+
 ## 1. Shared ADC and calibrated voltage
 
 Use one ADC mutex for GPIO1/5/6/8 configuration and reads. The following helper functions are examples you define yourself, with no private module dependency:
 
 ```cpp
 #include <Arduino.h>
+#include "FingersonicBoard.h"
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
 SemaphoreHandle_t adcLock = nullptr;
@@ -15,8 +18,11 @@ bool setupAdc() {
   adcLock = xSemaphoreCreateMutex();
   if (!adcLock) return false;
   analogReadResolution(12);
-  for (uint8_t pin : {1,5,6,8}) analogSetPinAttenuation(pin, ADC_11db);
-  pinMode(8, INPUT_PULLDOWN);
+  for (uint8_t pin : {1,5,6,8}) {
+    (void)analogRead(pin);
+    analogSetPinAttenuation(pin, ADC_11db);
+  }
+  if (!fingersonic::modelB) pinMode(8, INPUT_PULLDOWN);
   return true;
 }
 bool readAdcMillivolts(uint8_t pin, uint32_t& mv) {
@@ -29,7 +35,7 @@ bool readAdcMillivolts(uint8_t pin, uint32_t& mv) {
 }
 ```
 
-Multiply GPIO1 millivolts by 3 for battery voltage. For GPIO8, failed/busy samples do not accumulate confirmation time. Zero is ground only when digital LOW;≥ 2600 mV for 100 ms enables runtime and≤ 2600 mV for 200 ms requests shutdown after initialization.
+Multiply GPIO1 millivolts by 3 for battery voltage. On A, valid GPIO8 ≥2600 mV for 100 ms enables runtime and ≤2600 mV for 200 ms requests shutdown after initialization. On B, initialize immediately and treat GPIO8 >2500 mV as charging. Failed/busy samples do not accumulate A confirmation time.
 
 Pure IDF uses adc_oneshot_io_to_channel, ADC1/12-bit/ADC_ATTEN_DB_12 and curve-fitting calibration. Protect all participating channels with the same mutex. Do not estimate calibrated thresholds with `raw*3300/4095`.
 
@@ -82,6 +88,7 @@ Arduino Core 3.3.2 and matching IDF 5.x provide this driver. Use setup in Arduin
 
 ```cpp
 #include <driver/i2s_std.h>
+#include "FingersonicBoard.h"
 i2s_chan_handle_t tx = nullptr;
 i2s_chan_config_t channel = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
 channel.dma_desc_num = 2;
@@ -91,7 +98,8 @@ i2s_std_config_t cfg = {};
 cfg.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(44100);
 cfg.slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(
     I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO);
-cfg.gpio_cfg.mclk = I2S_GPIO_UNUSED;
+cfg.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_256;
+cfg.gpio_cfg.mclk = fingersonic::modelB ? GPIO_NUM_4 : I2S_GPIO_UNUSED;
 cfg.gpio_cfg.bclk = GPIO_NUM_40;
 cfg.gpio_cfg.ws   = GPIO_NUM_42;
 cfg.gpio_cfg.dout = GPIO_NUM_41;

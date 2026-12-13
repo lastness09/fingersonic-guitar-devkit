@@ -107,7 +107,8 @@ void audioTask(void*) {
   i2s_std_config_t standard{};
   standard.clk_cfg=I2S_STD_CLK_DEFAULT_CONFIG(hw::sampleRate);
   standard.slot_cfg=I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT,I2S_SLOT_MODE_STEREO);
-  standard.gpio_cfg.mclk=I2S_GPIO_UNUSED;
+  standard.clk_cfg.mclk_multiple=I2S_MCLK_MULTIPLE_256;
+  standard.gpio_cfg.mclk=hw::i2sMclk < 0 ? I2S_GPIO_UNUSED : gpio_num_t(hw::i2sMclk);
   standard.gpio_cfg.bclk=gpio_num_t(hw::i2sClock);
   standard.gpio_cfg.ws=gpio_num_t(hw::i2sWord);
   standard.gpio_cfg.dout=gpio_num_t(hw::i2sData);
@@ -332,12 +333,12 @@ void inputTask(void*) {
     if(view.notice[0]&&int32_t(now-noticeUntil)>=0) view.notice[0]=0;
     if(now-lastPower>=100) {
       lastPower=now; view.powerMv=analogReadMilliVolts(hw::power);
-      if(view.powerMv>=hw::powerOnMv) { if(!powerStable) powerStable=now; lowSince=0; }
+      if(fingersonic::modelB || view.powerMv>=hw::powerOnMv) { if(!powerStable) powerStable=now; lowSince=0; }
       else if(view.powerMv<hw::powerOffMv) { powerStable=0; if(!lowSince) lowSince=now; }
       const bool oldActive=view.active;
       if(!view.active&&now-bootAt>=5000&&powerStable&&now-powerStable>=100) view.active=true;
       // Enable shutdown detection only after audio initialization completes.
-      if(view.active&&audioReady.load()&&lowSince&&now-lowSince>=500) view.active=false;
+      if(!fingersonic::modelB&&view.active&&audioReady.load()&&lowSince&&now-lowSince>=500) view.active=false;
       if(oldActive&&!view.active) { send(Action::Panic); oldTouch=0; view.chord=-1; }
       running=view.active;
       view.booting=now-bootAt<5000;
@@ -355,8 +356,13 @@ void inputTask(void*) {
     if(audioReady.load()) startupStage=Running;
     if(now-lastAdc>=1000) {
       lastAdc=now; view.batteryMv=analogReadMilliVolts(hw::battery)*3;
-      const bool ch=digitalRead(hw::charge),st=digitalRead(hw::standby);
-      view.charging=ch&&!st; view.full=!ch&&st;
+      if (fingersonic::modelB) {
+        view.charging=analogReadMilliVolts(fingersonic::chargeDetect)>fingersonic::chargeDetectThresholdMv;
+        view.full=false;
+      } else {
+        const bool ch=digitalRead(hw::charge),st=digitalRead(hw::standby);
+        view.charging=ch&&!st; view.full=!ch&&st;
+      }
       const int mode=(view.charging||view.full)?(view.active?1:2):0;
       if(mode!=oldBatteryMode) { batterySum=0; batterySamples=0; oldBatteryMode=mode; }
       if(now-bootAt>=1000&&view.batteryMv>2500) { batterySum+=view.batteryMv; ++batterySamples; }
@@ -453,8 +459,10 @@ void runtimeBegin() {
   viewMutex=xSemaphoreCreateMutex(); commands=xQueueCreate(64,sizeof(Command)); snapshots=xQueueCreate(1,sizeof(Snapshot));
   notices=xQueueCreate(4,sizeof(Notice));
   pinMode(hw::encoderA,INPUT_PULLUP); pinMode(hw::encoderB,INPUT_PULLUP); pinMode(hw::encoderButton,INPUT_PULLUP);
-  pinMode(hw::joystickButton,INPUT_PULLUP); pinMode(hw::charge,INPUT); pinMode(hw::standby,INPUT);
-  pinMode(hw::power,INPUT_PULLDOWN); analogReadResolution(12);
+  pinMode(hw::joystickButton,INPUT_PULLUP);
+  if (!fingersonic::modelB) { pinMode(hw::charge,INPUT); pinMode(hw::standby,INPUT); }
+  if (!fingersonic::modelB) pinMode(hw::power,INPUT_PULLDOWN);
+  analogReadResolution(12);
   // Register each ADC channel before configuring its attenuation.
   for(int pin:{hw::battery,hw::power,hw::joystickX,hw::joystickY}) { analogRead(pin); analogSetPinAttenuation(pin,ADC_11db); }
   if(!viewMutex||!commands||!snapshots||!notices) { Serial.println("[FM] RTOS allocation failed"); return; }

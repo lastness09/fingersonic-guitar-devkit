@@ -1,5 +1,16 @@
 # Fingersonic FM Studio — main2 Reference/Test Example
 
+## Select hardware A or B before building
+
+Power on, hold the encoder to open Setting, and check About. If About is absent, choose A. A uses MX5102 + MPR121 and long-press power-on. B uses HT5010 + MPR121, short-press power-on and double-press power-off.
+
+Build with `./build.ps1 -Hardware A` or `./build.ps1 -Hardware B`. Artifacts are in `build/A/` or `build/B/`. A is the fallback. Arduino IDE users can edit the default in `FingersonicBoard.h` to 1 or 2 before compiling. The choice must apply to every source file.
+
+The B build generates GPIO4 MCLK at 256×Fs, runs audio at 44100 Hz and starts without a GPIO8 power gate. GPIO8 reports charging (>2500 mV); GPIO2/4 are not initialized as charging inputs. A retains this example's original sample rate, startup presentation and power hysteresis described below. Those timing values are example behavior. The [model guide](../../docs/developer/HARDWARE_MODELS.md) documents the official hardware interface.
+
+Physical A/B validation is required before distributing this example as device-tested. Install the application BIN through preinstalled App1 Wi-Fi, selecting the artifact for your model.
+
+
 **For developer reference and testing only. main2 is not official Fingersonic Guitar firmware and is not an official recovery image.** It demonstrates how to build an App0 application using the published hardware interfaces.
 
 An open-source App0 reference application for Fingersonic Guitar: a playable FM synthesizer, five-track groovebox and on-device sound editor. Use it to learn the hardware interfaces or build your own instrument.
@@ -18,7 +29,7 @@ Host-rendered views from the same UI layout functions used by the firmware.
 
 ## Features
 
-- 32 kHz, 16-bit stereo I2S; both channels carry the same mix. Eight FM voices plus synthesized Kick, Snare and Hi-Hat.
+- Model A uses 32 kHz and Model B uses 44.1 kHz, 16-bit stereo I2S; both channels carry the same mix. Eight FM voices plus synthesized Kick, Snare and Hi-Hat.
 - Eight presets: Glass EP, Round Bass, Pluck, Bell, Soft Organ, Marimba, FM Brass and Space.
 - Independent Bass and Lead patches, with ratio 0.25–8, FM index 0–5, ADSR, Tone and Level controls.
 - Five tracks: Kick, Snare, Hat, Bass and Lead; 16 steps per pattern and four pattern banks. Default tempo 110 BPM, adjustable 30–300 BPM; Swing 0–60%.
@@ -78,13 +89,15 @@ SAVE stores all four patterns, both patches and system parameters. LOAD restores
 | Encoder A/B/SW | 38/39/47 |
 | Joystick X/Y/SW | 6/5/7 |
 | LED ring | 48 |
-| Battery ADC / CHRG / STDBY / power state | 1/2/4/8 |
+| Battery ADC | GPIO1 on A/B |
+| Charger / power | A CHRG2/STDBY4/power8; B charge ADC8 |
+| DAC MCLK | A unused; B GPIO4 at 256×Fs |
 
 The display is ST7735S, landscape 160×80, rotation 3, offsets 24/0, BGR and no inversion. Read the [hardware guide](../../FIRMWARE_DEVELOPMENT_GUIDE.md) before changing pins.
 
-FM Studio shows its logo for 5 seconds. GPIO8 at or above 2.6 V for 100 ms enables full operation. Once audio initialization completes, GPIO8 below 2.4 V for 500 ms returns to silent standby without repeatedly restarting. These are this example's hysteresis settings; they differ from the default instrument's shutdown policy.
+FM Studio shows its logo for 5 seconds. On Model A, GPIO8 at or above 2.6 V for 100 ms enables full operation. Once audio initialization completes, GPIO8 below 2.4 V for 500 ms returns to silent standby without repeatedly restarting. These are this example's hysteresis settings; they differ from the default instrument's shutdown policy.
 
-Charging inputs follow the board logic: CHRG/STDBY 1/0 is charging; 0/1 is full only after the appropriate voltage endpoint is reached. Display curves are 3.62–4.15 V for running/charging, 3.17–3.85 V for not charging and 3.67–4.21 V for standby/charging. Sampling is once per second, with 30-sample averaging and a maximum display change of 3 percentage points. The initial estimate uses four readings after the first second.
+Model A charging inputs follow the board logic: CHRG/STDBY 1/0 is charging; 0/1 is full only after the appropriate voltage endpoint is reached. Display curves are 3.62–4.15 V for running/charging, 3.17–3.85 V for not charging and 3.67–4.21 V for standby/charging. Sampling is once per second, with 30-sample averaging and a maximum display change of 3 percentage points. The initial estimate uses four readings after the first second.
 
 Only the input task accesses ADCs. A failed touch-controller initialization displays TOUCH! while leaving the encoder/joystick sequencer usable.
 
@@ -109,6 +122,8 @@ arduino-cli lib install "Adafruit MPR121@1.1.3" "Adafruit BusIO@1.17.4" "Adafrui
 cd examples/main2
 ```
 
+For B in the shell command, use model value 2 and build/B.
+
 Windows PowerShell:
 
 ```powershell
@@ -120,10 +135,10 @@ Windows PowerShell:
 Linux/macOS, or any shell with Arduino CLI:
 
 ```sh
-arduino-cli compile --fqbn 'esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,CPUFreq=240,FlashMode=qio,FlashSize=16M,PartitionScheme=custom,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1' --build-path './build' .
+arduino-cli compile --fqbn 'esp32:esp32:esp32s3:USBMode=default,CDCOnBoot=cdc,CPUFreq=240,FlashMode=qio,FlashSize=16M,PartitionScheme=custom,DebugLevel=none,PSRAM=opi,LoopCore=1,EventsCore=1' --build-property 'compiler.cpp.extra_flags=-DFINGERSONIC_HW_MODEL=1' --build-path './build/A' .
 ```
 
-The application is **build/main2.ino.bin**, and must be at most **2, 097, 152 bytes**. The PowerShell script checks this limit and prints its SHA-256. In Arduino IDE, open main2.ino, use the same board settings and export the application binary.
+The Model A application is **build/A/main2.ino.bin** and Model B is **build/B/main2.ino.bin**, and must be at most **2, 097, 152 bytes**. The PowerShell script checks this limit and prints its SHA-256. In Arduino IDE, open main2.ino, use the same board settings and export the application binary.
 
 ## Wi-Fi upload and recovery
 
@@ -135,7 +150,7 @@ User firmware replaces **App0 only** through the preinstalled App1 Wi-Fi uploade
 4. Wait for the upload and restart. Normal operation uses the FM Studio controls above.
 
 ```sh
-curl --fail -F 'file=@./build/main2.ino.bin' http://192.168.4.1/upload
+curl --fail -F 'file=@./build/A/main2.ino.bin' http://192.168.4.1/upload
 ```
 
 To return to the official Fingersonic Guitar experience, use the [official firmware and sound-bank recovery tool](http://update.fingersonic.cn/FingersonicGuitarUploader/). Prepare the official file while connected to the Internet, then enter App1 and join its hotspot to upload it. Follow the [complete recovery steps](../../recovery/README.md#return-to-the-official-instrument).
