@@ -68,3 +68,7 @@ For Fingersonic hardware, recovery files and platform questions:
 
 - Website: [Fingersonic.net](https://fingersonic.net/)
 - Support email: [support@fingersonic.net](mailto:support@fingersonic.net)
+
+## USB Audio development
+
+The public [USB Audio guide](docs/developer/USB_AUDIO.md) and [stereo PCM/USB bridge](modules/usb_audio/README.md) support your own sound-card applications on A/B. The private manufacturer SF2 engine is not included.

@@ -26,3 +26,9 @@ All six artifacts were checked for the ESP32-S3 application header, model build 
 ## Physical checks still required
 
 No guitar was flashed during this documentation and example update. Verify each model's power-control gestures, battery/charging behavior, calibrated joystick, every touch electrode, TFT appearance, B MCLK, audio level and sustained operation on hardware. Use the release checklist to record those results before calling an application device-tested.
+
+## USB Audio interface checks
+
+The public `modules/usb_audio` bridge was checked with the actual bridge/queue implementation and host USB transport stubs for `FINGERSONIC_HW_MODEL=1` and `=2`. Queue bounds/wraparound, stereo, clipping, ±400 ppm clock drift, recording before computer-return mixing, stream reset and offline local audio checks pass. Run `python tests/UsbAudioHost.py A` and `python tests/UsbAudioHost.py B` using the Windows ESP-IDF Clang environment documented in the module README.
+
+The matching private-engine Guitar USB Audio preview applications compile on Arduino ESP32 Core 3.3.11: A application BIN 1,460,784 bytes; B application BIN 1,459,712 bytes. Both fit the 2 MiB App0 partition. Their loadable ELF segments match a relink from retained application objects and library archives. The manufacturer engine is not part of the public tree. Physical Guitar A/B enumeration, latency and sustained duplex audio testing remain pending.

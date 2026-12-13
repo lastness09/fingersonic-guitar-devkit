@@ -290,7 +290,7 @@ A/CLK=38, B/DT=39, SW=47; internal pullups, pressed LOW. Reference settings: 35 
 
 Use a quadrature state table to detect direction. Interrupts should only accumulate input events; parameter changes, drawing and persistence belong in normal tasks. Reset partial counts on direction reversal or invalid transitions rather than allowing noise to create a step.
 
-The preinstalled bootloader also reads GPIO47. App0 may use the button normally without changing cold-start recovery. Default firmware uses a 3 s hold for settings; third-party firmware can define its own hold action and document it.
+The preinstalled bootloader also reads GPIO47. App0 may use the button normally without changing cold-start recovery. Earlier Model A firmware uses a 3 s hold for settings; the current Model B baseline uses 1 s. Third-party firmware can define its own hold action and document it.
 
 ## 13. LED ring
 
